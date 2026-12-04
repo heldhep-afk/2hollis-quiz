@@ -4,17 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#060606">
-  <meta name="description" content="Квиз по 2hollis: угадай песню по девятисекундному отрывку. 12 треков из дискографии Холлиса.">
+  <meta name="description" content="Квиз по 2hollis: угадай песню по строчке из текста. 12 треков из дискографии Холлиса, без аудио.">
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="2HOLLIS QUIZ">
-  <meta property="og:title" content="2HOLLIS — угадай песню по отрывку">
-  <meta property="og:description" content="12 девятисекундных фрагментов: от «2» до «Pirouette». Слушай и выбирай трек.">
+  <meta property="og:title" content="2HOLLIS — угадай песню по строчке">
+  <meta property="og:description" content="12 строчек из треков 2hollis: от «2» до «Pirouette». Читай и выбирай, из какой это песни.">
   <meta property="og:image" content="https://heldhep-afk.github.io/2hollis-quiz/cover.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <title>2hollis — угадай песню по отрывку</title>
+  <title>2hollis — угадай песню по строчке</title>
   <script src="telegram-web-app.js"></script>
   <style>
     :root {
@@ -161,6 +161,7 @@
     .btn-ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
     .btn-ghost:hover { border-color: var(--acid); color: var(--acid); }
     .fineprint { margin: 18px 0 0; font-size: 12px; color: #6f6f6f; line-height: 1.6; }
+    .fineprint a { color: var(--acid); text-decoration: none; border-bottom: 1px solid rgba(215, 255, 63, .45); }
 
     .quiz-top { display: flex; justify-content: space-between; gap: 14px; align-items: center; margin-bottom: 12px; }
     .quiz-count, .quiz-score {
@@ -172,7 +173,7 @@
     }
     .quiz-count { color: var(--dim); }
     .quiz-score { color: var(--acid); white-space: nowrap; }
-    .progress { height: 4px; border-radius: 999px; background: #1d1d1d; overflow: hidden; margin: 0 0 24px; }
+    .progress { height: 4px; border-radius: 999px; background: #1d1d1d; overflow: hidden; margin: 0 0 22px; }
     .progress__bar {
       height: 100%;
       width: 0;
@@ -181,67 +182,50 @@
       transition: width .4s cubic-bezier(.2, .8, .2, 1);
     }
 
-    .player {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      padding: 16px 18px;
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      background: #0f0f0f;
-      margin: 0 0 26px;
-    }
-    .play {
+    .quote {
       position: relative;
-      flex: none;
-      width: 86px;
-      height: 86px;
-      border-radius: 50%;
-      border: 0;
-      background: var(--acid);
-      color: #060606;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: transform .14s ease;
+      margin: 0 0 24px;
+      padding: 22px 22px 22px 26px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #0f0f0f;
+      overflow: hidden;
     }
-    .play:active { transform: scale(.96); }
-    .play:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
-    .play svg { width: 30px; height: 30px; fill: currentColor; display: block; }
-    .play::before {
-      content: "";
+    .quote::before {
+      content: "«";
       position: absolute;
-      inset: -9px;
-      border-radius: 50%;
-      background: conic-gradient(var(--acid) calc(var(--p, 0) * 1%), rgba(255, 255, 255, .13) 0);
-      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.6px));
-      mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.6px));
+      top: -34px;
+      left: 10px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 130px;
+      line-height: 1;
+      color: rgba(215, 255, 63, .13);
       pointer-events: none;
     }
-    .player__body { min-width: 0; }
-    .player__label { font-size: 14px; font-weight: 700; }
-    .player__time {
-      margin-top: 4px;
+    .quote__label {
+      position: relative;
+      margin-bottom: 10px;
       font-family: Consolas, "Cascadia Mono", monospace;
-      font-size: 12px;
-      letter-spacing: .12em;
-      color: var(--dim);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--acid);
     }
-    .bars { display: flex; align-items: flex-end; gap: 3px; height: 20px; margin-left: auto; flex: none; }
-    .bars span { width: 3px; height: 30%; background: var(--acid); border-radius: 1px; opacity: .45; }
-    body.is-playing .bars span { animation: bar .8s ease-in-out infinite; opacity: .9; }
-    body.is-playing .bars span:nth-child(2) { animation-delay: .12s; }
-    body.is-playing .bars span:nth-child(3) { animation-delay: .24s; }
-    body.is-playing .bars span:nth-child(4) { animation-delay: .36s; }
-    body.is-playing .bars span:nth-child(5) { animation-delay: .18s; }
-    @keyframes bar {
-      0%, 100% { height: 25%; }
-      50% { height: 100%; }
+    .quote__text {
+      position: relative;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: clamp(19px, 3.5vw, 24px);
+      line-height: 1.45;
+      letter-spacing: -.005em;
+      color: var(--ink);
     }
 
     .question {
       margin: 0 0 18px;
-      font-size: clamp(22px, 4vw, 30px);
+      font-size: clamp(20px, 3.6vw, 26px);
       line-height: 1.15;
       font-weight: 800;
       letter-spacing: -.02em;
@@ -355,6 +339,7 @@
     .review-item { padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; line-height: 1.5; }
     .review-item:last-child { border-bottom: 0; }
     .review-q { font-weight: 700; margin-bottom: 3px; color: var(--ink); }
+    .review-line { margin-bottom: 4px; color: #bdbdbd; font-family: Georgia, serif; font-style: italic; font-size: 13px; }
     .review-a { color: var(--dim); }
     .review-a.ok { color: var(--acid); }
     .review-a.bad { color: #ff8f8f; }
@@ -397,12 +382,9 @@
     @media (max-width: 520px) {
       .card { border-radius: 20px; }
       .result-actions .btn, .quiz-actions .btn { width: 100%; }
-      .play { width: 74px; height: 74px; }
-      .play svg { width: 26px; height: 26px; }
-      .player { gap: 16px; padding: 14px; }
       .score-ring { width: 148px; height: 148px; }
       .score-ring__num { font-size: 34px; }
-      .bars { display: none; }
+      .quote { padding: 18px 18px 18px 20px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -418,33 +400,27 @@
     <section class="card screen is-active" id="screen-intro" aria-labelledby="intro-title">
       <p class="eyebrow">2hollis · quiz</p>
       <h1 id="intro-title">2HOLLIS</h1>
-      <p class="subtitle">Угадай <span>песню</span> по отрывку</p>
-      <p class="lede">Двенадцать фрагментов из дискографии Холлиса — от «2» до «Pirouette». Слушай первые девять секунд и выбирай трек. Он же Тухоллис, если что.</p>
+      <p class="subtitle">Угадай <span>песню</span> по строчке</p>
+      <p class="lede">Двенадцать строчек из треков Холлиса — от «2» до «Pirouette». Читай и выбирай, из какой это песни. Он же Тухоллис, если что.</p>
       <div class="meta">
-        <span class="chip">12 отрывков</span>
+        <span class="chip">12 строчек</span>
         <span class="chip">≈ 4 минуты</span>
-        <span class="chip">по 9 секунд</span>
+        <span class="chip">без звука</span>
       </div>
-      <button class="btn btn-primary" id="start-btn" type="button">Слушать и угадывать <span aria-hidden="true">→</span></button>
-      <p class="fineprint">Отрывки — официальные превью Apple Music. Нужен интернет, звук включён.</p>
+      <button class="btn btn-primary" id="start-btn" type="button">Начать квиз <span aria-hidden="true">→</span></button>
+      <p class="fineprint">Только текст: можно проходить в метро без наушников и спокойно пересылать друзьям. Есть и <a href="audio/">версия со звуком →</a></p>
     </section>
 
     <section class="card screen" id="screen-quiz" aria-labelledby="question-text">
       <div class="quiz-top">
-        <span class="quiz-count" id="quiz-count">Отрывок 1 из 12</span>
+        <span class="quiz-count" id="quiz-count">Строчка 1 из 12</span>
         <span class="quiz-score" id="quiz-score">Верно: 0</span>
       </div>
       <div class="progress" aria-hidden="true"><div class="progress__bar" id="progress-bar"></div></div>
 
-      <div class="player">
-        <button class="play" id="play-btn" type="button" aria-label="Слушать отрывок">
-          <svg id="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-        </button>
-        <div class="player__body">
-          <div class="player__label" id="player-label">Нажми, чтобы послушать</div>
-          <div class="player__time" id="player-time">0:09</div>
-        </div>
-        <div class="bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="quote">
+        <div class="quote__label">строчка из трека</div>
+        <p class="quote__text" id="quote-text"></p>
       </div>
 
       <h2 class="question" id="question-text">Что это за трек?</h2>
@@ -473,7 +449,7 @@
         </div>
       </div>
       <details class="review" id="review">
-        <summary>Разбор: что играло</summary>
+        <summary>Разбор: что это было</summary>
         <div id="review-list"></div>
       </details>
     </section>
@@ -481,96 +457,107 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const TRACKS = [
+    const SONGS = [
       {
         title: "light",
         album: "boy",
         year: 2024,
-        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/db/40/88/db408875-bbb7-9a52-f052-efe8e33e13f8/mzaf_13000667196869438562.plus.aac.p.m4a",
+        line: "I had to walk up all your stairs — feels so, feels so unfair",
+        fact: "Трек с «boy» (2024) и один из самых популярных у Холлиса. Дальше в куплете: «You kiss my lips, give me your light».",
         url: "https://music.apple.com/us/album/light/1746250658?i=1746250865&uo=4"
       },
       {
         title: "crush",
         album: "boy",
         year: 2024,
-        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5f/b5/7b/5fb57b1b-a9e4-7973-8abe-fca33d7a68d2/mzaf_6560234295039732602.plus.aac.p.m4a",
+        line: "You make one turn into two, war into a truce",
+        fact: "С «boy» (2024). Сразу после этой строчки идёт припев «I got a crush on you, do you crush on me too?».",
         url: "https://music.apple.com/us/album/crush/1746250658?i=1746250853&uo=4"
       },
       {
         title: "sister",
         album: "boy",
         year: 2024,
-        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/68/bf/88/68bf886d-8378-e52c-5940-83ea6e3f6b2f/mzaf_4386648923272909206.plus.aac.p.m4a",
+        line: "Cross my fingers when I'm with you, hold back a smile 'til my teeth hurt",
+        fact: "С «boy» (2024). Одна из самых нежных песен Холлиса — про привязанность «как к сестре».",
         url: "https://music.apple.com/us/album/sister/1746250658?i=1746250850&uo=4"
       },
       {
         title: "poster boy",
         album: "2",
         year: 2023,
-        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b7/23/5f/b7235f60-ed24-19fd-66d6-b4d7812a5c49/mzaf_16350317016017467542.plus.aac.p.m4a",
+        line: "Live by the sword, make myself turn two to four",
+        fact: "С альбома «2» (2023). Название — про образ «мальчика с плаката».",
         url: "https://music.apple.com/us/album/poster-boy/1687014179?i=1687014447&uo=4"
       },
       {
         title: "GOD",
         album: "2",
         year: 2023,
-        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f6/23/24/f62324c6-9995-7b2a-00dd-03299adb6492/mzaf_4539258685196287893.plus.aac.p.m4a",
+        line: "Girl, you could love me, or we could just pretend",
+        fact: "С альбома «2» (2023).",
         url: "https://music.apple.com/us/album/god/1687014179?i=1687014448&uo=4"
       },
       {
         title: "FORFEIT",
         album: "2",
         year: 2023,
-        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/06/d0/7f/06d07fae-93fb-a73b-1192-6f896b327f17/mzaf_11470576590411247119.plus.aac.p.m4a",
+        line: "Mistress, hallway, regrets — sore voice, all boys, no rest",
+        fact: "С альбома «2» (2023).",
         url: "https://music.apple.com/us/album/forfeit/1687014179?i=1687014454&uo=4"
       },
       {
         title: "whiplash",
         album: "whiplash / cliche",
         year: 2023,
-        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/38/bd/48/38bd483d-594f-db27-08d1-cdabc364105f/mzaf_1036037922967156186.plus.aac.p.m4a",
+        line: "Girl, would you still love me if I played all my cards?",
+        fact: "С сингла «whiplash / cliche» (2023).",
         url: "https://music.apple.com/us/album/whiplash/1697377154?i=1697377396&uo=4"
       },
       {
         title: "gold",
         album: "сингл",
         year: 2024,
-        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/09/68/64/09686475-7ad0-873f-ff91-bc070dd9926d/mzaf_14013197365991233757.plus.aac.p.m4a",
+        line: "Backseat in the whip, I learn to love it",
+        fact: "Сингл 2024 года — про отношения, скорость и «золотые зубы».",
         url: "https://music.apple.com/us/album/gold/1769327211?i=1769327212&uo=4"
       },
       {
         title: "afraid",
         album: "сингл",
         year: 2025,
-        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7e/10/67/7e1067a2-355a-8683-82a2-7baa010f318c/mzaf_8363731554687439733.plus.aac.p.m4a",
+        line: "I told God I'm insane — he told me, «Shut up and laugh and love it»",
+        fact: "Сингл 2025 года; во второй части трека звучит nate sib.",
         url: "https://music.apple.com/us/album/afraid/1793199052?i=1793199053&uo=4"
       },
       {
         title: "destroy me",
         album: "star",
         year: 2025,
-        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d8/20/9d/d8209d8e-34f7-6ca4-ea94-b72b17696520/mzaf_11811075157239499414.plus.aac.p.m4a",
+        line: "On me, on us, on we, on three, on two, on me",
+        fact: "С альбома «star» (2025).",
         url: "https://music.apple.com/us/album/destroy-me/1803726233?i=1803726248&uo=4"
       },
       {
         title: "i2i",
         album: "Pirouette",
         year: 2026,
-        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7a/79/b7/7a79b7f4-a90f-a930-9fc3-8e79c94fea94/mzaf_17712799061933850075.plus.aac.p.m4a",
+        line: "Between you and I, I burned down five times five",
+        fact: "С альбома «Pirouette» (2026). Название читается как «eye to eye».",
         url: "https://music.apple.com/us/album/i2i/6812861964?i=6812862304&uo=4"
       },
       {
         title: "Skin",
         album: "Pirouette",
         year: 2026,
-        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a8/08/b8/a808b828-33de-1340-861d-8a9d124e18e5/mzaf_15297002582376132093.plus.aac.p.m4a",
+        line: "Wish I could pull back time into my arms",
+        fact: "С альбома «Pirouette» (2026).",
         url: "https://music.apple.com/us/album/skin/6812861964?i=6812861980&uo=4"
       }
     ];
 
-    const CLIP_SECONDS = 9;
     const LETTERS = ["01", "02", "03", "04"];
-    const BEST_KEY = "hollis_quiz_best_v1";
+    const BEST_KEY = "hollis_quiz_best_v2";
     const APP_URL = location.origin + location.pathname;
 
     const screens = {
@@ -584,10 +571,7 @@
       count: document.getElementById("quiz-count"),
       score: document.getElementById("quiz-score"),
       progress: document.getElementById("progress-bar"),
-      play: document.getElementById("play-btn"),
-      playIcon: document.getElementById("play-icon"),
-      label: document.getElementById("player-label"),
-      time: document.getElementById("player-time"),
+      quote: document.getElementById("quote-text"),
       options: document.getElementById("options"),
       feedback: document.getElementById("feedback"),
       next: document.getElementById("next-btn"),
@@ -642,7 +626,7 @@
       if (tg.BackButton) {
         tg.BackButton.onClick(() => {
           const onQuiz = screens.quiz.classList.contains("is-active");
-          const goIntro = () => { stopAudio(); showScreen("intro"); };
+          const goIntro = () => { showScreen("intro"); };
           if (onQuiz && tg.showConfirm) {
             tg.showConfirm("Выйти из квиза? Результат не сохранится.", (ok) => { if (ok) goIntro(); });
           } else {
@@ -659,8 +643,6 @@
     let locked = false;
     let answers = [];
     let toastTimer = null;
-    let audio = null;
-    let playing = false;
 
     function shuffle(items) {
       const arr = items.slice();
@@ -678,118 +660,9 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    /* ---------- audio ---------- */
-    function getAudio() {
-      if (!audio) {
-        audio = new Audio();
-        audio.preload = "auto";
-        audio.setAttribute("playsinline", "");
-        audio.addEventListener("timeupdate", onAudioTime);
-        audio.addEventListener("playing", () => {
-          playing = true;
-          document.body.classList.add("is-playing");
-          setIcon(true);
-          els.label.textContent = "Играет…";
-        });
-        audio.addEventListener("pause", () => {
-          playing = false;
-          document.body.classList.remove("is-playing");
-          setIcon(false);
-          if (els.label.textContent === "Играет…") els.label.textContent = "Пауза";
-        });
-        audio.addEventListener("ended", stopAudio);
-        audio.addEventListener("error", () => {
-          stopAudio();
-          els.label.textContent = "Отрывок не загрузился";
-          showToast("Аудио не загрузилось. Проверь интернет и нажми ещё раз.");
-        });
-      }
-      return audio;
-    }
-
-    function setIcon(isPlaying) {
-      els.playIcon.innerHTML = isPlaying
-        ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>'
-        : '<path d="M8 5v14l11-7z"/>';
-      els.play.setAttribute("aria-label", isPlaying ? "Пауза" : "Слушать отрывок");
-    }
-
-    function setRing(percent) {
-      els.play.style.setProperty("--p", String(Math.max(0, Math.min(100, percent))));
-    }
-
-    function updateTimeLeft(seconds) {
-      const left = Math.max(0, Math.ceil(CLIP_SECONDS - seconds));
-      els.time.textContent = "0:" + String(left).padStart(2, "0");
-    }
-
-    function onAudioTime() {
-      if (!audio) return;
-      const t = Math.min(audio.currentTime, CLIP_SECONDS);
-      setRing((t / CLIP_SECONDS) * 100);
-      updateTimeLeft(t);
-      if (audio.currentTime >= CLIP_SECONDS) {
-        audio.pause();
-        els.label.textContent = "Прослушано — можно ещё раз";
-        setRing(100);
-        updateTimeLeft(CLIP_SECONDS);
-      }
-    }
-
-    function stopAudio() {
-      if (!audio) return;
-      audio.pause();
-      playing = false;
-      document.body.classList.remove("is-playing");
-      setIcon(false);
-    }
-
-    function prepareAudio(track) {
-      const a = getAudio();
-      a.pause();
-      if (a.getAttribute("data-src") !== track.preview) {
-        a.setAttribute("data-src", track.preview);
-        a.src = track.preview;
-        a.load();
-      }
-      try { a.currentTime = 0; } catch (error) {}
-      setRing(0);
-      updateTimeLeft(0);
-      els.label.textContent = "Нажми, чтобы послушать";
-    }
-
-    function toggleClip() {
-      const item = deck[current];
-      if (!item) return;
-      const a = getAudio();
-      if (playing) {
-        a.pause();
-        return;
-      }
-      if (a.getAttribute("data-src") !== item.preview) prepareAudio(item);
-      if (a.currentTime >= CLIP_SECONDS || a.ended) {
-        a.currentTime = 0;
-        setRing(0);
-        updateTimeLeft(0);
-      }
-      const promise = a.play();
-      if (promise && promise.catch) {
-        promise.catch(() => {
-          els.label.textContent = "Не удалось включить";
-          showToast("Нажми ещё раз — браузер не пустил звук с первого раза.");
-        });
-      }
-    }
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) stopAudio();
-    });
-
-    /* ---------- quiz ---------- */
     function startQuiz() {
-      stopAudio();
-      deck = shuffle(TRACKS).map((item) => {
-        const distractors = shuffle(TRACKS.filter((other) => other.title !== item.title))
+      deck = shuffle(SONGS).map((item) => {
+        const distractors = shuffle(SONGS.filter((other) => other.title !== item.title))
           .slice(0, 3)
           .map((other) => other.title);
         return { ...item, options: shuffle([item.title, ...distractors]) };
@@ -804,9 +677,10 @@
 
     function renderQuestion() {
       const item = deck[current];
-      els.count.textContent = `Отрывок ${current + 1} из ${deck.length}`;
+      els.count.textContent = `Строчка ${current + 1} из ${deck.length}`;
       els.score.textContent = `Верно: ${score}`;
       els.progress.style.width = `${(current / deck.length) * 100}%`;
+      els.quote.textContent = `«${item.line}»`;
       els.feedback.classList.remove("is-visible");
       els.feedback.innerHTML = "";
       els.next.hidden = true;
@@ -814,8 +688,6 @@
         ? 'Показать результат <span aria-hidden="true">→</span>'
         : 'Дальше <span aria-hidden="true">→</span>';
       els.options.innerHTML = "";
-
-      prepareAudio(item);
 
       item.options.forEach((option, index) => {
         const button = document.createElement("button");
@@ -835,7 +707,6 @@
     function choose(button, option) {
       if (locked) return;
       locked = true;
-      stopAudio();
 
       const item = deck[current];
       const isCorrect = option === item.title;
@@ -854,11 +725,12 @@
         title: item.title,
         album: item.album,
         year: item.year,
+        line: item.line,
         chosen: option,
         isCorrect
       });
 
-      els.feedback.innerHTML = `<strong>${isCorrect ? "Верно" : "Мимо"}</strong> — это «${item.title}», ${item.album}, ${item.year}. ` +
+      els.feedback.innerHTML = `<strong>${isCorrect ? "Верно!" : "Не совсем."}</strong> Это «${item.title}» — ${item.album}, ${item.year}. ${item.fact} ` +
         `<a href="${item.url}" data-external target="_blank" rel="noopener">Открыть трек ↗</a>`;
       els.feedback.classList.add("is-visible");
       els.score.textContent = `Верно: ${score}`;
@@ -882,25 +754,25 @@
       if (value === total) {
         return {
           title: "Тухоллис одобряет",
-          desc: "Все двенадцать. Ты знаешь дискографию лучше, чем алгоритмы Apple Music, — и это уже достижение."
+          desc: "Все двенадцать. Ты знаешь тексты Холлиса лучше, чем он сам их помнит на концертах."
         };
       }
       if (value >= total - 2) {
         return {
           title: "Свой в OSX",
-          desc: "Почти идеально: пара треков проскочила мимо, но база у тебя железная."
+          desc: "Почти идеально: пара строчек проскочила мимо, но база у тебя железная."
         };
       }
       if (value >= total - 4) {
         return {
           title: "Слушатель со стажем",
-          desc: "Уверенный результат. «boy» и «star» ты явно не пролистывал на первом же треке."
+          desc: "Уверенный результат. «boy» и «star» ты явно слушал не один раз."
         };
       }
       if (value >= total - 7) {
         return {
           title: "Плейлист на повтор",
-          desc: "Что-то узнаётся с первых секунд, а что-то — только с третьего прослушивания."
+          desc: "Что-то вспоминается сразу, а что-то — только после второго прослушивания."
         };
       }
       return {
@@ -910,7 +782,6 @@
     }
 
     function showResult() {
-      stopAudio();
       const total = deck.length;
       const percent = Math.round((score / total) * 100);
       const rank = getRank(score, total);
@@ -940,6 +811,7 @@
       els.reviewList.innerHTML = answers.map((answer, index) => `
         <div class="review-item">
           <div class="review-q">${index + 1}. «${answer.title}» — ${answer.album}, ${answer.year}</div>
+          <div class="review-line">«${answer.line}»</div>
           <div class="review-a ${answer.isCorrect ? "ok" : "bad"}">
             ${answer.isCorrect ? "✓ угадано" : `✕ ты выбрал: ${answer.chosen}`}
           </div>
@@ -966,7 +838,7 @@
     }
 
     async function shareResult() {
-      const text = `Мой результат: ${score} из ${deck.length} в квизе «2hollis — угадай песню по отрывку». А ты?`;
+      const text = `Мой результат: ${score} из ${deck.length} в квизе «2hollis — угадай песню по строчке». А ты?`;
 
       if (inMiniApp && tg.openTelegramLink) {
         const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(APP_URL)}&text=${encodeURIComponent(text)}`;
@@ -977,7 +849,7 @@
 
       if (navigator.share) {
         try {
-          await navigator.share({ title: "2hollis — угадай песню по отрывку", text, url: APP_URL });
+          await navigator.share({ title: "2hollis — угадай песню по строчке", text, url: APP_URL });
           return;
         } catch (error) {
           if (error && error.name === "AbortError") return;
@@ -1020,7 +892,6 @@
     });
 
     els.start.addEventListener("click", startQuiz);
-    els.play.addEventListener("click", toggleClip);
     els.next.addEventListener("click", nextQuestion);
     els.restart.addEventListener("click", startQuiz);
     els.share.addEventListener("click", shareResult);
