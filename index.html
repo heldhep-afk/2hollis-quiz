@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060606">
+  <meta name="description" content="Квиз по 2hollis: угадай песню по девятисекундному отрывку. 12 треков из дискографии Холлиса.">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="2HOLLIS QUIZ">
+  <meta property="og:title" content="2HOLLIS — угадай песню по отрывку">
+  <meta property="og:description" content="12 девятисекундных фрагментов: от White Tiger до Pirouette. Слушай и выбирай трек.">
+  <meta property="og:image" content="https://heldhep-afk.github.io/2hollis-quiz/cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>2hollis — угадай песню по отрывку</title>
+  <script src="telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #060606;
+      --panel: #0c0c0c;
+      --panel-2: #111;
+      --ink: #f4f4f4;
+      --dim: #9a9a9a;
+      --acid: #d7ff3f;
+      --rose: #ff3c78;
+      --line: rgba(255, 255, 255, .14);
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; }
+    html.tg body { min-height: var(--tg-viewport-stable-height, 100vh); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(clamp(12px, 3vw, 36px) + env(safe-area-inset-top, 0px))
+               clamp(12px, 3vw, 36px)
+               calc(clamp(12px, 3vw, 36px) + env(safe-area-inset-bottom, 0px));
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 620px at 88% -8%, rgba(215, 255, 63, .10), transparent 62%),
+        radial-gradient(760px 520px at 0% 100%, rgba(255, 60, 120, .07), transparent 62%),
+        var(--bg);
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, .032) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .032) 1px, transparent 1px);
+      background-size: 40px 40px;
+      -webkit-mask-image: radial-gradient(120% 90% at 50% 42%, #000 35%, transparent 100%);
+      mask-image: radial-gradient(120% 90% at 50% 42%, #000 35%, transparent 100%);
+    }
+    .shell { width: 100%; max-width: 760px; position: relative; z-index: 1; }
+    .card {
+      position: relative;
+      background: linear-gradient(180deg, #0e0e0e 0%, #090909 100%);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: clamp(22px, 5vw, 48px);
+      box-shadow: 0 34px 90px rgba(0, 0, 0, .65);
+      overflow: hidden;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--acid), rgba(215, 255, 63, .15) 55%, var(--rose));
+    }
+    .screen { display: none; }
+    .screen.is-active { display: block; animation: fadeUp .4s cubic-bezier(.2, .8, .2, 1) both; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 18px;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+      color: var(--acid);
+    }
+    .eyebrow::before { content: ""; width: 26px; height: 1px; background: var(--acid); flex: none; }
+    h1 {
+      margin: 0;
+      font-size: clamp(56px, 13.5vw, 108px);
+      line-height: .84;
+      letter-spacing: -.055em;
+      font-weight: 900;
+      text-transform: uppercase;
+      text-shadow: 3px 0 rgba(215, 255, 63, .30), -3px 0 rgba(255, 60, 120, .22);
+    }
+    .subtitle {
+      margin: 20px 0 0;
+      font-size: clamp(19px, 3.4vw, 24px);
+      font-weight: 800;
+      letter-spacing: -.01em;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+    .subtitle span { color: var(--acid); }
+    .lede {
+      max-width: 52ch;
+      margin: 18px 0 0;
+      font-size: 15.5px;
+      line-height: 1.7;
+      color: var(--dim);
+    }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 28px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      color: #cfcfcf;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .btn {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 26px;
+      border-radius: 999px;
+      transition: transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--acid);
+      color: #060606;
+      box-shadow: 0 12px 30px rgba(215, 255, 63, .18);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 18px 36px rgba(215, 255, 63, .26); }
+    .btn-ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+    .btn-ghost:hover { border-color: var(--acid); color: var(--acid); }
+    .fineprint { margin: 18px 0 0; font-size: 12px; color: #6f6f6f; line-height: 1.6; }
+
+    .quiz-top { display: flex; justify-content: space-between; gap: 14px; align-items: center; margin-bottom: 12px; }
+    .quiz-count, .quiz-score {
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .quiz-count { color: var(--dim); }
+    .quiz-score { color: var(--acid); white-space: nowrap; }
+    .progress { height: 4px; border-radius: 999px; background: #1d1d1d; overflow: hidden; margin: 0 0 24px; }
+    .progress__bar {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: var(--acid);
+      transition: width .4s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .player {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #0f0f0f;
+      margin: 0 0 26px;
+    }
+    .play {
+      position: relative;
+      flex: none;
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--acid);
+      color: #060606;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform .14s ease;
+    }
+    .play:active { transform: scale(.96); }
+    .play:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+    .play svg { width: 30px; height: 30px; fill: currentColor; display: block; }
+    .play::before {
+      content: "";
+      position: absolute;
+      inset: -9px;
+      border-radius: 50%;
+      background: conic-gradient(var(--acid) calc(var(--p, 0) * 1%), rgba(255, 255, 255, .13) 0);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.6px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.6px));
+      pointer-events: none;
+    }
+    .player__body { min-width: 0; }
+    .player__label { font-size: 14px; font-weight: 700; }
+    .player__time {
+      margin-top: 4px;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 12px;
+      letter-spacing: .12em;
+      color: var(--dim);
+    }
+    .bars { display: flex; align-items: flex-end; gap: 3px; height: 20px; margin-left: auto; flex: none; }
+    .bars span { width: 3px; height: 30%; background: var(--acid); border-radius: 1px; opacity: .45; }
+    body.is-playing .bars span { animation: bar .8s ease-in-out infinite; opacity: .9; }
+    body.is-playing .bars span:nth-child(2) { animation-delay: .12s; }
+    body.is-playing .bars span:nth-child(3) { animation-delay: .24s; }
+    body.is-playing .bars span:nth-child(4) { animation-delay: .36s; }
+    body.is-playing .bars span:nth-child(5) { animation-delay: .18s; }
+    @keyframes bar {
+      0%, 100% { height: 25%; }
+      50% { height: 100%; }
+    }
+
+    .question {
+      margin: 0 0 18px;
+      font-size: clamp(22px, 4vw, 30px);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+    .options { display: grid; gap: 9px; }
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel-2);
+      color: var(--ink);
+      font: inherit;
+      font-size: 15.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      cursor: pointer;
+      transition: transform .14s ease, border-color .14s ease, background .14s ease, opacity .14s ease;
+    }
+    .option:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--acid); }
+    .option:focus-visible { outline: 2px solid var(--acid); outline-offset: 2px; }
+    .option:disabled { cursor: default; }
+    .option__key {
+      flex: 0 0 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: #1c1c1c;
+      color: #8f8f8f;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 11px;
+      font-weight: 700;
+      transition: background .14s, color .14s;
+    }
+    .option.correct { border-color: var(--acid); background: rgba(215, 255, 63, .10); }
+    .option.correct .option__key { background: var(--acid); color: #060606; }
+    .option.wrong { border-color: #ff5c5c; background: rgba(255, 92, 92, .09); }
+    .option.wrong .option__key { background: #ff5c5c; color: #fff; }
+    .option.dimmed { opacity: .42; }
+    .feedback {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-left: 2px solid var(--acid);
+      border-radius: 0 12px 12px 0;
+      background: #101010;
+      color: #cfcfcf;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .feedback.is-visible { display: block; animation: fadeUp .26s ease both; }
+    .feedback strong { color: #fff; }
+    .feedback a { color: var(--acid); text-decoration: none; border-bottom: 1px solid rgba(215, 255, 63, .45); }
+    .quiz-actions { display: flex; justify-content: flex-end; margin-top: 20px; }
+    #next-btn[hidden] { display: none; }
+
+    .result-head { text-align: center; }
+    .result-head .eyebrow { justify-content: center; }
+    .score-ring {
+      width: 168px;
+      height: 168px;
+      border-radius: 50%;
+      margin: 6px auto 22px;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(var(--acid) calc(var(--p) * 1%), #1c1c1c 0);
+      position: relative;
+    }
+    .score-ring::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: var(--panel); }
+    .score-ring__inner { position: relative; z-index: 1; text-align: center; }
+    .score-ring__num { font-size: 40px; font-weight: 900; line-height: 1; letter-spacing: -.03em; }
+    .score-ring__label {
+      margin-top: 6px;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+    .rank {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 5vw, 38px);
+      line-height: 1.08;
+      font-weight: 900;
+      letter-spacing: -.03em;
+      text-transform: uppercase;
+    }
+    .rank-desc { max-width: 46ch; margin: 0 auto; font-size: 15px; line-height: 1.65; color: var(--dim); }
+    .best { min-height: 20px; margin: 14px 0 0; font-family: Consolas, monospace; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--acid); }
+    .result-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 24px; }
+    .review { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+    .review summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--acid);
+      font-size: 14px;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .review summary::-webkit-details-marker { display: none; }
+    .review summary::before { content: "＋"; font-size: 16px; transition: transform .2s; }
+    .review[open] summary::before { transform: rotate(45deg); }
+    .review-item { padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; line-height: 1.5; }
+    .review-item:last-child { border-bottom: 0; }
+    .review-q { font-weight: 700; margin-bottom: 3px; color: var(--ink); }
+    .review-a { color: var(--dim); }
+    .review-a.ok { color: var(--acid); }
+    .review-a.bad { color: #ff8f8f; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 18px);
+      background: #141414;
+      border: 1px solid rgba(215, 255, 63, .35);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, .5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s, transform .2s;
+      z-index: 100;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+    .confetti {
+      position: fixed;
+      top: -16px;
+      width: 7px;
+      height: 13px;
+      border-radius: 1px;
+      pointer-events: none;
+      z-index: 60;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translate3d(0, -10px, 0) rotate(0); opacity: 1; }
+      100% { transform: translate3d(var(--drift), 105vh, 0) rotate(700deg); opacity: 0; }
+    }
+    @media (max-width: 520px) {
+      .card { border-radius: 20px; }
+      .result-actions .btn, .quiz-actions .btn { width: 100%; }
+      .play { width: 74px; height: 74px; }
+      .play svg { width: 26px; height: 26px; }
+      .player { gap: 16px; padding: 14px; }
+      .score-ring { width: 148px; height: 148px; }
+      .score-ring__num { font-size: 34px; }
+      .bars { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="card screen is-active" id="screen-intro" aria-labelledby="intro-title">
+      <p class="eyebrow">2hollis · quiz</p>
+      <h1 id="intro-title">2HOLLIS</h1>
+      <p class="subtitle">Угадай <span>песню</span> по отрывку</p>
+      <p class="lede">Двенадцать фрагментов из дискографии Холлиса — от «White Tiger» до «Pirouette». Слушай первые девять секунд и выбирай трек. Он же Тухоллис, если что.</p>
+      <div class="meta">
+        <span class="chip">12 отрывков</span>
+        <span class="chip">≈ 4 минуты</span>
+        <span class="chip">по 9 секунд</span>
+      </div>
+      <button class="btn btn-primary" id="start-btn" type="button">Слушать и угадывать <span aria-hidden="true">→</span></button>
+      <p class="fineprint">Отрывки — официальные превью Apple Music. Нужен интернет, звук включён.</p>
+    </section>
+
+    <section class="card screen" id="screen-quiz" aria-labelledby="question-text">
+      <div class="quiz-top">
+        <span class="quiz-count" id="quiz-count">Отрывок 1 из 12</span>
+        <span class="quiz-score" id="quiz-score">Верно: 0</span>
+      </div>
+      <div class="progress" aria-hidden="true"><div class="progress__bar" id="progress-bar"></div></div>
+
+      <div class="player">
+        <button class="play" id="play-btn" type="button" aria-label="Слушать отрывок">
+          <svg id="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <div class="player__body">
+          <div class="player__label" id="player-label">Нажми, чтобы послушать</div>
+          <div class="player__time" id="player-time">0:09</div>
+        </div>
+        <div class="bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+
+      <h2 class="question" id="question-text">Что это за трек?</h2>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="quiz-actions">
+        <button class="btn btn-primary" id="next-btn" type="button" hidden>Дальше <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <section class="card screen" id="screen-result" aria-labelledby="result-title">
+      <div class="result-head">
+        <p class="eyebrow">Результат</p>
+        <div class="score-ring" id="score-ring" style="--p: 0">
+          <div class="score-ring__inner">
+            <div class="score-ring__num" id="score-num">0/12</div>
+            <div class="score-ring__label">угадано</div>
+          </div>
+        </div>
+        <h2 class="rank" id="result-title"></h2>
+        <p class="rank-desc" id="rank-desc"></p>
+        <p class="best" id="best-score"></p>
+        <div class="result-actions">
+          <button class="btn btn-primary" id="share-btn" type="button">Поделиться результатом</button>
+          <button class="btn btn-ghost" id="restart-btn" type="button">Ещё раз</button>
+        </div>
+      </div>
+      <details class="review" id="review">
+        <summary>Разбор: что играло</summary>
+        <div id="review-list"></div>
+      </details>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const TRACKS = [
+      {
+        title: "light",
+        album: "boy",
+        year: 2024,
+        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/db/40/88/db408875-bbb7-9a52-f052-efe8e33e13f8/mzaf_13000667196869438562.plus.aac.p.m4a",
+        url: "https://music.apple.com/us/album/light/1746250658?i=1746250865&uo=4"
+      },
+      {
+        title: "crush",
+        album: "boy",
+        year: 2024,
+        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5f/b5/7b/5fb57b1b-a9e4-7973-8abe-fca33d7a68d2/mzaf_6560234295039732602.plus.aac.p.m4a",
+        url: "https://music.apple.com/us/album/crush/1746250658?i=1746250853&uo=4"
+      },
+      {
+        title: "sister",
+        album: "boy",
+        year: 2024,
+        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/68/bf/88/68bf886d-8378-e52c-5940-83ea6e3f6b2f/mzaf_4386648923272909206.plus.aac.p.m4a",
+        url: "https://music.apple.com/us/album/sister/1746250658?i=1746250850&uo=4"
+      },
+      {
+        title: "poster boy",
+        album: "2",
+        year: 2023,
+        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b7/23/5f/b7235f60-ed24-19fd-66d6-b4d7812a5c49/mzaf_16350317016017467542.plus.aac.p.m4a",
+        url: "https://music.apple.com/us/album/poster-boy/1687014179?i=1687014447&uo=4"
+      },
+      {
+        title: "GOD",
+        album: "2",
+        year: 2023,
+        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f6/23/24/f62324c6-9995-7b2a-00dd-03299adb6492/mzaf_4539258685196287893.plus.aac.p.m4a",
+        url: "https://music.apple.com/us/album/god/1687014179?i=1687014448&uo=4"
+      },
+      {
+        title: "FORFEIT",
+        album: "2",
+        year: 2022,
+        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/06/d0/7f/06d07fae-93fb-a73b-1192-6f896b327f17/mzaf_11470576590411247119.plus.aac.p.m4a",
+        url: "https://music.apple.com/us/album/forfeit/1687014179?i=1687014454&uo=4"
+      },
+      {
+        title: "whiplash",
+        album: "whiplash / cliche",
+        year: 2023,
+        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/38/bd/48/38bd483d-594f-db27-08d1-cdabc364105f/mzaf_1036037922967156186.plus.aac.p.m4a",
+        url: "https://music.apple.com/us/album/whiplash/1697377154?i=1697377396&uo=4"
+      },
+      {
+        title: "gold",
+        album: "сингл",
+        year: 2024,
+        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/09/68/64/09686475-7ad0-873f-ff91-bc070dd9926d/mzaf_14013197365991233757.plus.aac.p.m4a",
+        url: "https://music.apple.com/us/album/gold/1769327211?i=1769327212&uo=4"
+      },
+      {
+        title: "afraid",
+        album: "сингл",
+        year: 2025,
+        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7e/10/67/7e1067a2-355a-8683-82a2-7baa010f318c/mzaf_8363731554687439733.plus.aac.p.m4a",
+        url: "https://music.apple.com/us/album/afraid/1793199052?i=1793199053&uo=4"
+      },
+      {
+        title: "destroy me",
+        album: "star",
+        year: 2025,
+        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d8/20/9d/d8209d8e-34f7-6ca4-ea94-b72b17696520/mzaf_11811075157239499414.plus.aac.p.m4a",
+        url: "https://music.apple.com/us/album/destroy-me/1803726233?i=1803726248&uo=4"
+      },
+      {
+        title: "i2i",
+        album: "Pirouette",
+        year: 2026,
+        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7a/79/b7/7a79b7f4-a90f-a930-9fc3-8e79c94fea94/mzaf_17712799061933850075.plus.aac.p.m4a",
+        url: "https://music.apple.com/us/album/i2i/6812861964?i=6812862304&uo=4"
+      },
+      {
+        title: "Skin",
+        album: "Pirouette",
+        year: 2026,
+        preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a8/08/b8/a808b828-33de-1340-861d-8a9d124e18e5/mzaf_15297002582376132093.plus.aac.p.m4a",
+        url: "https://music.apple.com/us/album/skin/6812861964?i=6812861980&uo=4"
+      }
+    ];
+
+    const CLIP_SECONDS = 9;
+    const LETTERS = ["01", "02", "03", "04"];
+    const BEST_KEY = "hollis_quiz_best_v1";
+    const APP_URL = location.origin + location.pathname;
+
+    const screens = {
+      intro: document.getElementById("screen-intro"),
+      quiz: document.getElementById("screen-quiz"),
+      result: document.getElementById("screen-result")
+    };
+
+    const els = {
+      start: document.getElementById("start-btn"),
+      count: document.getElementById("quiz-count"),
+      score: document.getElementById("quiz-score"),
+      progress: document.getElementById("progress-bar"),
+      play: document.getElementById("play-btn"),
+      playIcon: document.getElementById("play-icon"),
+      label: document.getElementById("player-label"),
+      time: document.getElementById("player-time"),
+      options: document.getElementById("options"),
+      feedback: document.getElementById("feedback"),
+      next: document.getElementById("next-btn"),
+      ring: document.getElementById("score-ring"),
+      scoreNum: document.getElementById("score-num"),
+      rank: document.getElementById("result-title"),
+      rankDesc: document.getElementById("rank-desc"),
+      best: document.getElementById("best-score"),
+      review: document.getElementById("review"),
+      reviewList: document.getElementById("review-list"),
+      share: document.getElementById("share-btn"),
+      restart: document.getElementById("restart-btn"),
+      toast: document.getElementById("toast")
+    };
+
+    /* ---------- Telegram Mini App ---------- */
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const inMiniApp = Boolean(tg && (tg.initData || (tg.initDataUnsafe && tg.initDataUnsafe.user)));
+
+    function tgSafe(fn) {
+      try { fn(); } catch (error) {}
+    }
+
+    function haptic(kind) {
+      if (!tg || !tg.HapticFeedback) return;
+      if (kind === "success" || kind === "error") tg.HapticFeedback.notificationOccurred(kind);
+      else tg.HapticFeedback.impactOccurred(kind || "light");
+    }
+
+    function syncBackButton() {
+      if (!tg) return;
+      const onIntro = screens.intro.classList.contains("is-active");
+      if (tg.BackButton) {
+        if (onIntro) tg.BackButton.hide();
+        else tg.BackButton.show();
+      }
+      if (tg.enableClosingConfirmation && tg.disableClosingConfirmation) {
+        if (onIntro || screens.result.classList.contains("is-active")) tg.disableClosingConfirmation();
+        else tg.enableClosingConfirmation();
+      }
+    }
+
+    if (tg) {
+      tgSafe(() => tg.ready());
+      tgSafe(() => tg.expand());
+      tgSafe(() => tg.setHeaderColor("#060606"));
+      tgSafe(() => tg.setBackgroundColor("#060606"));
+      tgSafe(() => tg.setBottomBarColor && tg.setBottomBarColor("#060606"));
+      tgSafe(() => tg.disableVerticalSwipes && tg.disableVerticalSwipes());
+      document.documentElement.classList.add("tg");
+
+      if (tg.BackButton) {
+        tg.BackButton.onClick(() => {
+          const onQuiz = screens.quiz.classList.contains("is-active");
+          const goIntro = () => { stopAudio(); showScreen("intro"); };
+          if (onQuiz && tg.showConfirm) {
+            tg.showConfirm("Выйти из квиза? Результат не сохранится.", (ok) => { if (ok) goIntro(); });
+          } else {
+            goIntro();
+          }
+        });
+      }
+    }
+
+    /* ---------- state ---------- */
+    let deck = [];
+    let current = 0;
+    let score = 0;
+    let locked = false;
+    let answers = [];
+    let toastTimer = null;
+    let audio = null;
+    let playing = false;
+
+    function shuffle(items) {
+      const arr = items.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function showScreen(name) {
+      Object.keys(screens).forEach((key) => screens[key].classList.remove("is-active"));
+      screens[name].classList.add("is-active");
+      syncBackButton();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* ---------- audio ---------- */
+    function getAudio() {
+      if (!audio) {
+        audio = new Audio();
+        audio.preload = "auto";
+        audio.setAttribute("playsinline", "");
+        audio.addEventListener("timeupdate", onAudioTime);
+        audio.addEventListener("playing", () => {
+          playing = true;
+          document.body.classList.add("is-playing");
+          setIcon(true);
+          els.label.textContent = "Играет…";
+        });
+        audio.addEventListener("pause", () => {
+          playing = false;
+          document.body.classList.remove("is-playing");
+          setIcon(false);
+          if (els.label.textContent === "Играет…") els.label.textContent = "Пауза";
+        });
+        audio.addEventListener("ended", stopAudio);
+        audio.addEventListener("error", () => {
+          stopAudio();
+          els.label.textContent = "Отрывок не загрузился";
+          showToast("Аудио не загрузилось. Проверь интернет и нажми ещё раз.");
+        });
+      }
+      return audio;
+    }
+
+    function setIcon(isPlaying) {
+      els.playIcon.innerHTML = isPlaying
+        ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>'
+        : '<path d="M8 5v14l11-7z"/>';
+      els.play.setAttribute("aria-label", isPlaying ? "Пауза" : "Слушать отрывок");
+    }
+
+    function setRing(percent) {
+      els.play.style.setProperty("--p", String(Math.max(0, Math.min(100, percent))));
+    }
+
+    function updateTimeLeft(seconds) {
+      const left = Math.max(0, Math.ceil(CLIP_SECONDS - seconds));
+      els.time.textContent = "0:" + String(left).padStart(2, "0");
+    }
+
+    function onAudioTime() {
+      if (!audio) return;
+      const t = Math.min(audio.currentTime, CLIP_SECONDS);
+      setRing((t / CLIP_SECONDS) * 100);
+      updateTimeLeft(t);
+      if (audio.currentTime >= CLIP_SECONDS) {
+        audio.pause();
+        els.label.textContent = "Прослушано — можно ещё раз";
+        setRing(100);
+        updateTimeLeft(CLIP_SECONDS);
+      }
+    }
+
+    function stopAudio() {
+      if (!audio) return;
+      audio.pause();
+      playing = false;
+      document.body.classList.remove("is-playing");
+      setIcon(false);
+    }
+
+    function prepareAudio(track) {
+      const a = getAudio();
+      a.pause();
+      if (a.getAttribute("data-src") !== track.preview) {
+        a.setAttribute("data-src", track.preview);
+        a.src = track.preview;
+        a.load();
+      }
+      try { a.currentTime = 0; } catch (error) {}
+      setRing(0);
+      updateTimeLeft(0);
+      els.label.textContent = "Нажми, чтобы послушать";
+    }
+
+    function toggleClip() {
+      const item = deck[current];
+      if (!item) return;
+      const a = getAudio();
+      if (playing) {
+        a.pause();
+        return;
+      }
+      if (a.getAttribute("data-src") !== item.preview) prepareAudio(item);
+      if (a.currentTime >= CLIP_SECONDS || a.ended) {
+        a.currentTime = 0;
+        setRing(0);
+        updateTimeLeft(0);
+      }
+      const promise = a.play();
+      if (promise && promise.catch) {
+        promise.catch(() => {
+          els.label.textContent = "Не удалось включить";
+          showToast("Нажми ещё раз — браузер не пустил звук с первого раза.");
+        });
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopAudio();
+    });
+
+    /* ---------- quiz ---------- */
+    function startQuiz() {
+      stopAudio();
+      deck = shuffle(TRACKS).map((item) => {
+        const distractors = shuffle(TRACKS.filter((other) => other.title !== item.title))
+          .slice(0, 3)
+          .map((other) => other.title);
+        return { ...item, options: shuffle([item.title, ...distractors]) };
+      });
+      current = 0;
+      score = 0;
+      answers = [];
+      locked = false;
+      showScreen("quiz");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const item = deck[current];
+      els.count.textContent = `Отрывок ${current + 1} из ${deck.length}`;
+      els.score.textContent = `Верно: ${score}`;
+      els.progress.style.width = `${(current / deck.length) * 100}%`;
+      els.feedback.classList.remove("is-visible");
+      els.feedback.innerHTML = "";
+      els.next.hidden = true;
+      els.next.innerHTML = current === deck.length - 1
+        ? 'Показать результат <span aria-hidden="true">→</span>'
+        : 'Дальше <span aria-hidden="true">→</span>';
+      els.options.innerHTML = "";
+
+      prepareAudio(item);
+
+      item.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "option";
+        const key = document.createElement("span");
+        key.className = "option__key";
+        key.textContent = LETTERS[index];
+        const label = document.createElement("span");
+        label.textContent = option;
+        button.append(key, label);
+        button.addEventListener("click", () => choose(button, option));
+        els.options.appendChild(button);
+      });
+    }
+
+    function choose(button, option) {
+      if (locked) return;
+      locked = true;
+      stopAudio();
+
+      const item = deck[current];
+      const isCorrect = option === item.title;
+      const buttons = Array.from(els.options.querySelectorAll(".option"));
+
+      buttons.forEach((candidate) => {
+        candidate.disabled = true;
+        const label = candidate.querySelector("span:last-child").textContent;
+        if (label === item.title) candidate.classList.add("correct");
+        else if (candidate === button) candidate.classList.add("wrong");
+        else candidate.classList.add("dimmed");
+      });
+
+      if (isCorrect) score += 1;
+      answers.push({
+        title: item.title,
+        album: item.album,
+        year: item.year,
+        chosen: option,
+        isCorrect
+      });
+
+      els.feedback.innerHTML = `<strong>${isCorrect ? "Верно" : "Мимо"}</strong> — это «${item.title}», ${item.album}, ${item.year}. ` +
+        `<a href="${item.url}" data-external target="_blank" rel="noopener">Открыть трек ↗</a>`;
+      els.feedback.classList.add("is-visible");
+      els.score.textContent = `Верно: ${score}`;
+      els.progress.style.width = `${((current + 1) / deck.length) * 100}%`;
+      els.next.hidden = false;
+      els.next.focus({ preventScroll: true });
+      haptic(isCorrect ? "success" : "error");
+    }
+
+    function nextQuestion() {
+      if (current < deck.length - 1) {
+        current += 1;
+        locked = false;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function getRank(value, total) {
+      if (value === total) {
+        return {
+          title: "Тухоллис одобряет",
+          desc: "Все двенадцать. Ты знаешь дискографию лучше, чем алгоритмы Apple Music, — и это уже достижение."
+        };
+      }
+      if (value >= total - 2) {
+        return {
+          title: "Свой в OSX",
+          desc: "Почти идеально: пара треков проскочила мимо, но база у тебя железная."
+        };
+      }
+      if (value >= total - 4) {
+        return {
+          title: "Слушатель со стажем",
+          desc: "Уверенный результат. «boy» и «star» ты явно не пролистывал на первом же треке."
+        };
+      }
+      if (value >= total - 7) {
+        return {
+          title: "Плейлист на повтор",
+          desc: "Что-то узнаётся с первых секунд, а что-то — только с третьего прослушивания."
+        };
+      }
+      return {
+        title: "Первый раз слышишь?",
+        desc: "Ничего страшного: начни с «light» и «crush», дальше затянет."
+      };
+    }
+
+    function showResult() {
+      stopAudio();
+      const total = deck.length;
+      const percent = Math.round((score / total) * 100);
+      const rank = getRank(score, total);
+
+      els.ring.style.setProperty("--p", percent);
+      els.scoreNum.textContent = `${score}/${total}`;
+      els.rank.textContent = rank.title;
+      els.rankDesc.textContent = rank.desc;
+
+      let best = 0;
+      try {
+        best = Number(localStorage.getItem(BEST_KEY)) || 0;
+      } catch (error) {}
+      if (score > best) {
+        best = score;
+        try {
+          localStorage.setItem(BEST_KEY, String(best));
+        } catch (error) {}
+        els.best.textContent = score === total ? "Новый рекорд — идеально!" : "Новый рекорд!";
+      } else if (best > 0) {
+        els.best.textContent = `Твой лучший результат: ${best}/${total}`;
+      } else {
+        els.best.textContent = "";
+      }
+
+      els.review.open = false;
+      els.reviewList.innerHTML = answers.map((answer, index) => `
+        <div class="review-item">
+          <div class="review-q">${index + 1}. «${answer.title}» — ${answer.album}, ${answer.year}</div>
+          <div class="review-a ${answer.isCorrect ? "ok" : "bad"}">
+            ${answer.isCorrect ? "✓ угадано" : `✕ ты выбрал: ${answer.chosen}`}
+          </div>
+        </div>
+      `).join("");
+
+      showScreen("result");
+      if (score >= 10) launchConfetti();
+    }
+
+    function launchConfetti() {
+      const colors = ["#d7ff3f", "#f4f4f4", "#ff3c78", "#8a8a8a"];
+      for (let i = 0; i < 34; i += 1) {
+        const piece = document.createElement("span");
+        piece.className = "confetti";
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDuration = `${2.3 + Math.random() * 2.1}s`;
+        piece.style.animationDelay = `${Math.random() * 0.6}s`;
+        piece.style.setProperty("--drift", `${(Math.random() - 0.5) * 150}px`);
+        document.body.appendChild(piece);
+        window.setTimeout(() => piece.remove(), 6000);
+      }
+    }
+
+    async function shareResult() {
+      const text = `Мой результат: ${score} из ${deck.length} в квизе «2hollis — угадай песню по отрывку». А ты?`;
+
+      if (inMiniApp && tg.openTelegramLink) {
+        const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(APP_URL)}&text=${encodeURIComponent(text)}`;
+        tg.openTelegramLink(shareUrl);
+        haptic("light");
+        return;
+      }
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "2hollis — угадай песню по отрывку", text, url: APP_URL });
+          return;
+        } catch (error) {
+          if (error && error.name === "AbortError") return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(`${text}\n${APP_URL}`);
+        showToast("Скопировано — вставь в Telegram");
+      } catch (error) {
+        const area = document.createElement("textarea");
+        area.value = `${text}\n${APP_URL}`;
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        try {
+          document.execCommand("copy");
+          showToast("Скопировано — вставь в Telegram");
+        } catch (fallbackError) {
+          showToast(text);
+        }
+        area.remove();
+      }
+    }
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("is-visible");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => els.toast.classList.remove("is-visible"), 2800);
+    }
+
+    els.feedback.addEventListener("click", (event) => {
+      const link = event.target.closest("a[data-external]");
+      if (!link) return;
+      if (inMiniApp && tg.openLink) {
+        event.preventDefault();
+        tg.openLink(link.href);
+      }
+    });
+
+    els.start.addEventListener("click", startQuiz);
+    els.play.addEventListener("click", toggleClip);
+    els.next.addEventListener("click", nextQuestion);
+    els.restart.addEventListener("click", startQuiz);
+    els.share.addEventListener("click", shareResult);
+    syncBackButton();
+  </script>
+</body>
+</html>
